@@ -1,5 +1,5 @@
 import { z } from '../schemas/zod.js';
-import { isSafeExternalUrl } from '../schemas/url.js';
+import { isSafeExternalUrl, withHttps } from '../schemas/url.js';
 import { isCalendarDay } from './dates.js';
 import { DEAL_AVAILABILITIES, DEAL_CHANNELS, DEAL_IMAGE_RIGHTS, MERCHANT_REFERENCE_PRICE_TYPES } from './enums.js';
 import { DEAL_MAX_DURATION_DAYS, DEAL_MAX_PRICE_CENTS } from './pricing.js';
@@ -25,6 +25,7 @@ const optionalText = (max: number, message?: string) =>
 export const externalUrlSchema = z
   .string()
   .trim()
+  .transform(withHttps)
   .refine((value) => isSafeExternalUrl(value), 'Bitte gib eine vollständige Adresse mit https:// ein (keine IP-Adressen oder internen Adressen).');
 
 const optionalUrl = externalUrlSchema

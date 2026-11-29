@@ -18,11 +18,21 @@ export const RATING_STAR_LABELS: Record<number, string> = {
   5: 'Sehr gut',
 };
 
+/**
+ * Bewertungen sind öffentlich: Telefonnummern und E-Mail-Adressen haben dort nichts verloren (es könnten auch die
+ * eines anderen Menschen sein). Telefon = mindestens 7 Ziffern, höchstens durch Leerzeichen, / oder - getrennt –
+ * Datumsangaben mit Punkt („27.11.2026“) und Preise bleiben erlaubt.
+ */
+const PHONE_IN_TEXT = /(?:\+|\b00)?\d(?:[ /-]?\d){6,}/;
+const EMAIL_IN_TEXT = /[^\s@]+@[^\s@]+\.[a-z]{2,}/i;
+export const RATING_CONTACT_MESSAGE = 'Bitte keine Telefonnummern oder E-Mail-Adressen – Bewertungen sind öffentlich.';
+export const containsContactDetails = (text: string) => PHONE_IN_TEXT.test(text) || EMAIL_IN_TEXT.test(text);
+
 const cleanOptional = (max: number) =>
   z
     .string()
     .transform((v) => v.replace(/\r\n?/g, '\n').replace(CONTROL_CHARS, '').trim())
-    .pipe(z.string().max(max, `Höchstens ${max} Zeichen.`))
+    .pipe(z.string().max(max, `Höchstens ${max} Zeichen.`).refine((v) => !containsContactDetails(v), RATING_CONTACT_MESSAGE))
     .optional()
     .transform((v) => v || undefined);
 
@@ -47,7 +57,8 @@ export const ratingReplySchema = z
         z
           .string()
           .min(2, 'Bitte schreibe eine Antwort.')
-          .max(RATING_REPLY_MAX, `Höchstens ${RATING_REPLY_MAX} Zeichen.`),
+          .max(RATING_REPLY_MAX, `Höchstens ${RATING_REPLY_MAX} Zeichen.`)
+          .refine((v) => !containsContactDetails(v), RATING_CONTACT_MESSAGE),
       ),
   })
   .strict();

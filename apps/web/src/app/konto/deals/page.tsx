@@ -60,7 +60,7 @@ async function MyDeals({ searchParams }: Pick<PageProps<'/konto/deals'>, 'search
         </Alert>
       ) : eligibility.missingFields.length ? (
         <Alert tone="warning" title="Bitte ergänze zuerst deine Firmenangaben">
-          Für Deals fehlt noch: {eligibility.missingFields.join(', ')}. <Link href="/konto" className="font-semibold underline">Profil ergänzen</Link>
+          Für Deals fehlt noch: {eligibility.missingFields.join(', ')}. <Link href="/konto#profil" className="font-semibold underline">Profil ergänzen</Link>
         </Alert>
       ) : !eligibility.certified ? (
         <Card className="space-y-3 p-5">

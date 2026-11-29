@@ -119,7 +119,8 @@ test('Filter am Handy lassen sich nach unten wegwischen', async ({ page }, testI
   await page.waitForTimeout(700);
   await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(y + 60) });
   await expect(sheet).toHaveAttribute('data-dragging', 'true');
-  expect(await sheet.evaluate((el) => el.style.translate)).toContain('60');
+  // Chrome liefert touchmove gebündelt mit dem nächsten Bild aus – deshalb kurz warten statt sofort lesen
+  await expect.poll(() => sheet.evaluate((el) => el.style.translate)).toContain('60');
   await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect(sheet).not.toHaveAttribute('data-dragging');
   await expect(sheet).toHaveAttribute('data-open', 'true');

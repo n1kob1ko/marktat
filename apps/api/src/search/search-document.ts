@@ -7,7 +7,7 @@ import {
   type ItemCondition,
   type Vertical,
 } from '@marktat/shared';
-import { listingKeywords } from './search-keywords.js';
+import { listingKeywords, titleKeywords } from './search-keywords.js';
 import type { Prisma } from '../generated/prisma/client.js';
 
 /** Was für ein Suchdokument aus der Datenbank geladen wird */
@@ -84,7 +84,7 @@ const seconds = (date: Date) => Math.floor(date.getTime() / 1000);
  * Erhöhen, wenn sich der Aufbau der Dokumente ändert
  * (2 = Phase 7: sortedAt, topUntil; 3 = neuer Kategoriebaum; 4 = Stichwörter aus Kategorie und Preisart)
  */
-export const SEARCH_DOCUMENT_VERSION = 4;
+export const SEARCH_DOCUMENT_VERSION = 5;
 
 export function toSearchDocument(listing: IndexableListing, categoryNames: (path: string) => string[]): SearchDocument {
   const path = listing.category?.path ?? null;
@@ -101,7 +101,7 @@ export function toSearchDocument(listing: IndexableListing, categoryNames: (path
       .map((item) => item.value)
       .join(' · '),
     categoryNames: path ? categoryNames(path) : [],
-    keywords: listingKeywords(path ? ancestorPaths(path) : [], listing.priceType === 'FREE'),
+    keywords: [...new Set([...listingKeywords(path ? ancestorPaths(path) : [], listing.priceType === 'FREE'), ...titleKeywords(listing.title)])],
     place: location ? `${location.postalCode} ${location.place}` : null,
     vertical: listing.vertical,
     categoryPaths: path ? ancestorPaths(path) : [],

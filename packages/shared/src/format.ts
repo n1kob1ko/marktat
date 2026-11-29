@@ -22,9 +22,13 @@ export function formatPriceCents(cents: number): string {
  * Wandelt eine Benutzereingabe wie „1.299,50“, „1299.5“ oder „1299“ in Cent um.
  * Gibt `null` zurück, wenn die Eingabe kein gültiger Betrag ist.
  */
+/** „VB 80“, „80 VHB“, „80 Verhandlungsbasis“: der Preis ist verhandelbar */
+export const NEGOTIABLE_PRICE_PATTERN = /(?<![a-zäöüß])(?:vb|vhb|verhandlungsbasis|verhandelbar)(?![a-zäöüß])/i;
+
 export function parseEuroInputToCents(input: string): number | null {
-  // Was Leute dazuschreiben, gehört nicht zum Betrag: „35 Euro“, „EUR 35“, „35,-“, „€ 35.–“
+  // Was Leute dazuschreiben, gehört nicht zum Betrag: „35 Euro“, „EUR 35“, „35,-“, „€ 35.–“, „VB 80“
   const raw = input
+    .replace(new RegExp(NEGOTIABLE_PRICE_PATTERN.source, 'gi'), '')
     .replace(/euros?|eur|€/gi, '')
     .replace(/\s/g, '')
     .replace(/[,.][-–]+$/, '');

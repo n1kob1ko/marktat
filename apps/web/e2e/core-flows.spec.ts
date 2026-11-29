@@ -27,6 +27,12 @@ test('geschützte Seiten leiten zur Anmeldung weiter', async ({ page }) => {
   await expect(page.getByText('Zum Inserieren brauchst du ein kostenloses Konto.', { exact: false })).toBeVisible();
   // Wer noch kein Konto hat, kommt direkt zur Registrierung – mit demselben Ziel
   await expect(page.getByRole('link', { name: 'Noch kein Konto? Kostenlos registrieren' })).toHaveAttribute('href', '/registrieren?weiter=%2Finserieren');
+  // Lange Knopftexte dürfen die Karte am Handy nicht breiter als den Bildschirm machen (sie wird sonst abgeschnitten,
+  // ohne dass die Seite seitlich scrollt – darum Elementgrenzen statt scrollWidth prüfen)
+  const clipped = await page.locator('main').evaluate((main) =>
+    [...main.querySelectorAll('*')].filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1).length,
+  );
+  expect(clipped, 'Elemente rechts abgeschnitten').toBe(0);
 });
 
 test('Registrierung zeigt Feldfehler auf Deutsch', async ({ page }) => {
@@ -77,7 +83,7 @@ test('Registrieren, E-Mail bestätigen, inserieren, finden, abmelden, Passwort z
 
   // 3b. Bilder: nach dem Veröffentlichen direkt zur Bildverwaltung
   await expect(page).toHaveURL(/\/anzeige\/\w+\/bilder\?neu=veroeffentlicht/);
-  await expect(page.getByText('Deine Anzeige ist online. Füge jetzt Bilder hinzu')).toBeVisible();
+  await expect(page.getByText('Deine Anzeige ist online. Hier kannst du Fotos ergänzen')).toBeVisible();
   const gallery = page.getByRole('list', { name: 'Bilder der Anzeige' });
   await expect(gallery.getByRole('img')).toHaveCount(1, { timeout: 20_000 });
   await page.locator('#bilder-auswahl').setInputFiles(fixture('kein-erlaubtes-format.gif'));

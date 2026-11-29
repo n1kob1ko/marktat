@@ -18,7 +18,10 @@ const MESSAGES: Record<string, { tone: 'success' | 'danger' | 'warning'; text: s
   gespeichert: { tone: 'success', text: 'Deine Änderungen wurden gespeichert.' },
   pausiert: { tone: 'success', text: 'Die Anzeige ist pausiert und für andere nicht mehr sichtbar.' },
   fortgesetzt: { tone: 'success', text: 'Die Anzeige ist wieder online.' },
-  verkauft: { tone: 'success', text: 'Glückwunsch zum Verkauf! Die Anzeige ist aus der Suche raus und bleibt noch 30 Tage als „Verkauft“ erreichbar.' },
+  verkauft: {
+    tone: 'success',
+    text: 'Glückwunsch zum Verkauf! Die Anzeige ist aus der Suche raus und bleibt noch 30 Tage als „Verkauft“ erreichbar. Lief alles gut? In den Nachrichten kannst du die Person jetzt bewerten.',
+  },
   reserviert: { tone: 'success', text: 'Die Anzeige ist als reserviert gekennzeichnet. Anfragen bleiben möglich.' },
   freigegeben: { tone: 'success', text: 'Die Reservierung ist aufgehoben.' },
   geloescht: { tone: 'success', text: 'Die Anzeige wurde gelöscht.' },

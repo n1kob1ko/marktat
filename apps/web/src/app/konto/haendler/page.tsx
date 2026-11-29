@@ -46,7 +46,7 @@ async function Dashboard() {
     <div className="space-y-6">
       {!data.profileComplete ? (
         <Alert tone="warning" title="Dein Händlerprofil ist noch unvollständig">
-          Es fehlt: {data.missingProfileFields.join(', ')}. <Link href="/konto" className="font-semibold underline">Profil ergänzen</Link>
+          Es fehlt: {data.missingProfileFields.join(', ')}. <Link href="/konto#profil" className="font-semibold underline">Profil ergänzen</Link>
         </Alert>
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-3">

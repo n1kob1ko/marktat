@@ -9,6 +9,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { AreaNav, AreaNavList } from '@/components/area-nav';
 import { THEME_INIT_SCRIPT } from '@/components/theme-toggle';
 import { Toaster } from '@/components/toaster';
+import { ConfirmedToast } from '@/components/confirmed-toast';
 
 export const metadata: Metadata = {
   metadataBase: new URL(serverEnv.webUrl),
@@ -61,6 +62,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         </main>
         <SiteFooter />
         <Toaster />
+        <Suspense fallback={null}>
+          <ConfirmedToast />
+        </Suspense>
       </body>
     </html>
   );

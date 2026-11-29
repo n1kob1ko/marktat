@@ -34,7 +34,7 @@ export function PriceAlertButton({ id, initial, className }: { id: string; initi
       setActive(!next);
       if (result.reason === 'login') {
         const back = `${window.location.pathname}${window.location.search}`;
-        router.push(`/anmelden?weiter=${encodeURIComponent(back)}&hinweis=merken`);
+        router.push(`/anmelden?weiter=${encodeURIComponent(back)}&hinweis=preisalarm`);
         return;
       }
       setError(result.message);
