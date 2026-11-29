@@ -38,7 +38,7 @@ test('Händler veröffentlicht einen Deal mit Filiale; er ist auffindbar, pausie
   await page.goto('/konto/deals');
   await expect(page.getByText('Bitte ergänze zuerst deine Firmenangaben')).toBeVisible();
   await page.goto('/konto');
-  await page.getByLabel('Telefon (optional)').fill('+43 316 123456');
+  await page.getByLabel('Telefon', { exact: true }).fill('+43 316 123456');
   await page.getByLabel('Geschäftsanschrift').fill('Annenstraße 1, 8020 Graz');
   await page.getByRole('button', { name: 'Profil speichern' }).click();
   await expect(page.getByText(/gespeichert/).first()).toBeVisible();

@@ -12,15 +12,15 @@ export function ProfileForm({ user }: { user: MeResponse }) {
   const value = (field: keyof MeResponse) => state.values?.[field] ?? (user[field] as string | null) ?? '';
   const errors = state.fieldErrors ?? {};
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form id="profil" action={action} className="scroll-mt-24 space-y-5" noValidate>
       {state.message ? <Alert tone={state.status === 'success' ? 'success' : 'danger'}>{state.message}</Alert> : null}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Anzeigename" error={errors.displayName} required>
           <Input name="displayName" defaultValue={value('displayName')} maxLength={50} />
         </Field>
         <Field
-          label="Telefon (optional)"
-          hint={user.accountType === 'BUSINESS' ? 'Öffentlich nur, wenn du es unten freigibst.' : 'Wird nicht öffentlich angezeigt.'}
+          label={user.accountType === 'BUSINESS' ? 'Telefon' : 'Telefon (optional)'}
+          hint={user.accountType === 'BUSINESS' ? 'Für Deals nötig. Öffentlich nur, wenn du es unten freigibst.' : 'Wird nicht öffentlich angezeigt.'}
           error={errors.phone}
         >
           <Input name="phone" type="tel" autoComplete="tel" defaultValue={value('phone')} />

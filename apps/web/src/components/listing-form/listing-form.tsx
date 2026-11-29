@@ -33,6 +33,7 @@ import { clearPendingPhotos, savePendingPhotos } from '@/lib/pending-photo';
 import { AttributeFields, attributesToInput, type AttributeInputValues } from './attribute-fields';
 import { PhotoPicker, type PickedPhoto } from './photo-picker';
 import { ChoiceChips } from './choice-chips';
+import { CategoryFinder } from './category-finder';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
@@ -258,6 +259,7 @@ export function ListingForm({ categories, action, listing, terms = { days: 60, f
 
           <Card className="space-y-5 p-5 sm:p-7">
             <h2 className="font-sans text-lg font-semibold tracking-normal">Was bietest du an?</h2>
+            <CategoryFinder categories={categories} title={title} hasCategory={Boolean(categoryId)} onPick={(chain) => setSelection(chain.map((n) => n.id))} />
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Bereich & Kategorie" error={!selection.length ? errors.categoryId : undefined} required>
                 <Select value={selection[0] ?? ''} onChange={(e) => choose(0, e.target.value)}>

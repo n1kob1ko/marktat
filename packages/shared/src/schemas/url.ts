@@ -32,3 +32,14 @@ export function displayHost(value: string): string {
     return '';
   }
 }
+
+/**
+ * Fehlt bei einer Adresse wie „radshop.at“ oder „www.radshop.at“ das „https://“, ergänzen wir es, statt die
+ * Eingabe abzulehnen. Adressen mit anderem Schema (http:, javascript: …) bleiben unverändert und werden danach
+ * wie gehabt geprüft.
+ */
+export function withHttps(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed || /^[a-z][a-z0-9+.-]*:/i.test(trimmed) || trimmed.startsWith('//')) return trimmed;
+  return /^[^\s/@]+\.[^\s/@]+/.test(trimmed) ? `https://${trimmed}` : trimmed;
+}

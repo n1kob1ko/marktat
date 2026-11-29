@@ -14,6 +14,7 @@ const HINTS: Record<string, string> = {
   merken: 'Melde dich an, um Anzeigen auf deiner Merkliste zu speichern. Danach geht es direkt zurück.',
   nachricht: 'Melde dich an, um dem Anbieter eine Nachricht zu schreiben. Danach geht es direkt zurück zur Anzeige.',
   suche: 'Melde dich an, um diese Suche zu speichern. Danach geht es direkt zurück zu deinen Ergebnissen.',
+  preisalarm: 'Melde dich an, um einen Preisalarm zu setzen. Wir schicken dir dann eine E-Mail, sobald der Preis sinkt. Danach geht es direkt zurück zum Angebot.',
 };
 
 export default function LoginPage({ searchParams }: PageProps<'/anmelden'>) {
@@ -57,7 +58,7 @@ async function LoginContent({ searchParams }: Pick<PageProps<'/anmelden'>, 'sear
         <>
           <Alert tone="info">{hint}</Alert>
           {/* Wer über „Inserieren“ oder „Merken“ hier landet, hat oft noch kein Konto: Registrieren gleich oben anbieten */}
-          <Link href={`/registrieren?weiter=${encodeURIComponent(next)}`} className={buttonClasses({ variant: 'outline', size: 'lg', className: 'w-full' })}>
+          <Link href={`/registrieren?weiter=${encodeURIComponent(next)}`} className={buttonClasses({ variant: 'outline', size: 'lg', className: 'w-full whitespace-normal text-center' })}>
             <UserPlus className="size-5" aria-hidden="true" /> Noch kein Konto? Kostenlos registrieren
           </Link>
           <p className="text-center text-sm font-medium text-ink-500">oder mit deinem Konto anmelden</p>

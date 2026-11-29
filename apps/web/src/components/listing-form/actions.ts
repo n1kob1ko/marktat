@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import {
   categoryAttributeSchema,
   createListingSchema,
+  NEGOTIABLE_PRICE_PATTERN,
   parseEuroInputToCents,
   parseListingAttributes,
   missingRequiredAttributes,
@@ -34,7 +35,8 @@ async function readForm(formData: FormData) {
     title: values.title,
     description: values.description || undefined,
     categoryId: values.categoryId || undefined,
-    priceType: (hasPrice ? values.priceType : 'ON_REQUEST') || undefined,
+    // „VB 80“ im Preisfeld heißt: 80 Euro, Verhandlungsbasis – auch wenn „Fixpreis“ angehakt blieb
+    priceType: (hasPrice ? (values.priceType === 'FIXED' && NEGOTIABLE_PRICE_PATTERN.test(values.price) ? 'NEGOTIABLE' : values.priceType) : 'ON_REQUEST') || undefined,
     priceCents: priceCents ?? undefined,
     condition: (schema.itemCondition && values.condition) || null,
     locationId: values.locationId ? Number(values.locationId) : undefined,
@@ -97,12 +99,17 @@ export async function updateListingAction(_prev: FormState, formData: FormData):
   if (!parsed.success) {
     return { status: 'error', message: 'Bitte prüfe die markierten Felder.', fieldErrors: zodFieldErrors(parsed.error.issues), values };
   }
+  // War die Anzeige schon online, sind es nur gespeicherte Änderungen – nicht „jetzt online“
+  let published = false;
   try {
-    await api(`/listings/${encodeURIComponent(id)}`, { method: 'PATCH', token, body: parsed.data });
-    if (publish) await api(`/listings/${encodeURIComponent(id)}/publish`, { method: 'POST', token });
+    const updated = await api<{ status: string }>(`/listings/${encodeURIComponent(id)}`, { method: 'PATCH', token, body: parsed.data });
+    if (publish && updated.status !== 'ACTIVE') {
+      await api(`/listings/${encodeURIComponent(id)}/publish`, { method: 'POST', token });
+      published = true;
+    }
   } catch (error) {
     return errorState(error, values);
   }
   updateTag('listings');
-  redirect(`/anzeige/${id}?hinweis=${publish ? 'veroeffentlicht' : 'gespeichert'}`);
+  redirect(`/anzeige/${id}?hinweis=${published ? 'veroeffentlicht' : 'gespeichert'}`);
 }

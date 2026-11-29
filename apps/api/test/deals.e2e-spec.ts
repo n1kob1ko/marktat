@@ -384,6 +384,14 @@ describe('Deals & Angebote', () => {
       }
     });
 
+    it('findet Deals über Alltagswörter und Wortteile („Radl“, „Fahrrad“ → „Trekkingrad“)', async () => {
+      const merchant = await signInMerchant(app);
+      const bike = await publishDeal(app, merchant.auth, { title: 'Trekkingrad KTM Life 28 Zoll', url: 'https://shop.example.at/t' });
+      await publishDeal(app, merchant.auth, { title: 'Lenkrad-Bezug Leder', url: 'https://shop.example.at/l' });
+      expect(await searchIds('q=radl')).toEqual([bike.id]);
+      expect(await searchIds('q=fahrrad')).toEqual([bike.id]);
+    });
+
     it('zeigt nur aktuelle Deals: geplante, pausierte, abgelaufene, ausverkaufte und unbestätigte nicht', async () => {
       const merchant = await signInMerchant(app);
       const live = await publishDeal(app, merchant.auth);

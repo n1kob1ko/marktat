@@ -27,6 +27,12 @@ test('geschützte Seiten leiten zur Anmeldung weiter', async ({ page }) => {
   await expect(page.getByText('Zum Inserieren brauchst du ein kostenloses Konto.', { exact: false })).toBeVisible();
   // Wer noch kein Konto hat, kommt direkt zur Registrierung – mit demselben Ziel
   await expect(page.getByRole('link', { name: 'Noch kein Konto? Kostenlos registrieren' })).toHaveAttribute('href', '/registrieren?weiter=%2Finserieren');
+  // Lange Knopftexte dürfen die Karte am Handy nicht breiter als den Bildschirm machen (sie wird sonst abgeschnitten,
+  // ohne dass die Seite seitlich scrollt – darum Elementgrenzen statt scrollWidth prüfen)
+  const clipped = await page.locator('main').evaluate((main) =>
+    [...main.querySelectorAll('*')].filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1).length,
+  );
+  expect(clipped, 'Elemente rechts abgeschnitten').toBe(0);
 });
 
 test('Registrierung zeigt Feldfehler auf Deutsch', async ({ page }) => {

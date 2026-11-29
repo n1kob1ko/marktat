@@ -36,7 +36,11 @@ async function rememberTargetAfterConfirm(formData: FormData) {
 
 export async function registerAction(_prev: FormState, formData: FormData): Promise<FormState> {
   // Honeypot gegen einfache Bots: echtes Publikum sieht dieses Feld nicht.
-  if (formData.get('website')) return { status: 'success' };
+  // Antwortet wie eine echte Registrierung, damit Bots nichts lernen (und ein Mensch nicht vor einem leeren Formular steht)
+  if (formData.get('hp_kontrolle')) {
+    const email = String(formData.get('email') ?? '').trim();
+    return { status: 'success', message: `Fast geschafft! Wir haben eine E-Mail an ${email} geschickt. Bitte bestätige darin deine Adresse.`, values: { email } };
+  }
 
   const values = {
     email: String(formData.get('email') ?? ''),

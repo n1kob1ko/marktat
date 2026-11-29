@@ -41,7 +41,7 @@ export async function registerBusiness(page: Page, companyName: string, email: s
 /** Geschäftsanschrift und Telefon ergänzen und als Händler bestätigen (Voraussetzung zum Veröffentlichen) */
 export async function completeMerchantProfile(page: Page) {
   await page.goto('/konto');
-  await page.getByLabel('Telefon (optional)').fill('+43 316 123456');
+  await page.getByLabel('Telefon', { exact: true }).fill('+43 316 123456');
   await page.getByLabel('Geschäftsanschrift').fill('Annenstraße 1, 8020 Graz');
   await page.getByRole('button', { name: 'Profil speichern' }).click();
   await expect(page.getByText(/gespeichert/).first()).toBeVisible();

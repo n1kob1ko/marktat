@@ -79,7 +79,7 @@ async function Content({
       </div>
       {neu === 'veroeffentlicht' ? (
         <Alert tone="success">
-          Deine Anzeige ist online. Füge jetzt Bilder hinzu – das erste Bild ist das Hauptbild.
+          Deine Anzeige ist online. Hier kannst du Fotos ergänzen oder die Reihenfolge ändern – das erste ist das Hauptbild. Passt alles, tippe auf „Fertig“.
         </Alert>
       ) : neu === 'entwurf' ? (
         <Alert tone="info">

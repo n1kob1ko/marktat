@@ -109,7 +109,9 @@ test('Kategorieabhängige Felder: Auto anlegen, als Mietwohnung bearbeiten, Job-
   await page.getByRole('checkbox', { name: 'Lift' }).check();
   await snap(page, '3-wohnung-formular');
   await page.getByRole('button', { name: 'Speichern & veröffentlichen' }).click();
-  await expect(page).toHaveURL(/\/anzeige\/\w+\?hinweis=veroeffentlicht/);
+  // War schon online: nur „gespeichert“, nicht „jetzt online“
+  await expect(page).toHaveURL(/\/anzeige\/\w+\?hinweis=gespeichert/);
+  await expect(page.getByText('Deine Änderungen wurden gespeichert.')).toBeVisible();
   await expect(page.getByText('pro Monat').first()).toBeVisible();
   await expect(details).toContainText('AngebotsartMiete');
   await expect(details).toContainText('Wohnfläche72,5 m²');

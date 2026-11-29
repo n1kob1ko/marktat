@@ -19,6 +19,7 @@ import { loadEnv } from '../config/env.js';
 import { GeoService, locationInclude, toLocationSummary } from '../geo/geo.service.js';
 import { MediaUrls } from '../images/media.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { titleKeywords } from '../search/search-keywords.js';
 import { createMeiliClient, SecondaryIndex } from '../search/secondary-index.js';
 import { dealComparisons } from './deal-comparison.js';
 import { dealInclude, dealJoinsSql, dealSellerName, dealSellerSql, dealVisibleSql, isDealPublic, publicDealWhere, toDealSummary, type DealWithRelations } from './deals.mapper.js';
@@ -28,7 +29,7 @@ const MAINTENANCE_INTERVAL_MS = 60_000;
 const MAX_TOTAL_HITS = 5_000;
 /** Umkreissuche: so viele Deals mit Filiale im Umkreis gehen als Vorauswahl an Meilisearch, sonst PostgreSQL */
 const MAX_GEO_CANDIDATES = 2_000;
-export const DEAL_DOCUMENT_VERSION = 3;
+export const DEAL_DOCUMENT_VERSION = 4;
 
 const quote = (value: string) => `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 const seconds = (date: Date) => Math.floor(date.getTime() / 1000);
@@ -108,6 +109,8 @@ export function toDealDocument(deal: DealWithRelations) {
     updatedAt: seconds(deal.updatedAt),
     title: deal.title,
     brand: deal.brand ?? '',
+    // Alltagswörter aus Wortteilen: „Fahrrad“ und „Radl“ finden das „Trekkingrad“
+    keywords: titleKeywords(deal.title),
     description: deal.description.slice(0, 1000),
     merchantName: dealSellerName(deal),
     categoryName: deal.category.name,
@@ -130,7 +133,7 @@ export function toDealDocument(deal: DealWithRelations) {
 
 const INDEX_SETTINGS = {
   displayedAttributes: ['id', 'updatedAt', 'v'],
-  searchableAttributes: ['title', 'brand', 'merchantName', 'categoryName', 'description'],
+  searchableAttributes: ['title', 'brand', 'keywords', 'merchantName', 'categoryName', 'description'],
   filterableAttributes: [
     'accessory',
     'brand',

@@ -250,7 +250,8 @@ export function ChatView({ conversation, initial, backHref, notice }: ChatViewPr
             aria-label={conversation.rating.myStars ? `Deine Bewertung: ${conversation.rating.myStars} von 5 Sternen – ändern` : `${partner.displayName} bewerten`}
           >
             <Star className={cn('size-5', conversation.rating.myStars ? 'fill-accent-500 text-accent-500' : 'text-ink-500')} aria-hidden="true" />
-            <span className="hidden sm:inline">{conversation.rating.myStars ? 'Bewertet' : 'Bewerten'}</span>
+            {/* Noch nicht bewertet: das Wort immer zeigen – ein Stern allein wird leicht übersehen */}
+            <span className={conversation.rating.myStars ? 'hidden sm:inline' : undefined}>{conversation.rating.myStars ? 'Bewertet' : 'Bewerten'}</span>
           </Link>
         ) : null}
         <ChatMenu conversation={conversation} />

@@ -106,6 +106,8 @@ describe('Bewertungen', () => {
     await rate(buyer, conversationId, { stars: 0 }).expect(400);
     await rate(buyer, conversationId, { stars: 6 }).expect(400);
     await rate(buyer, conversationId, { stars: 4, comment: 'x'.repeat(501) }).expect(400);
+    // Öffentlich sichtbar: keine Telefonnummern oder E-Mail-Adressen
+    await rate(buyer, conversationId, { stars: 5, comment: 'Super, Tel 0664 1234567' }).expect(400);
 
     const created = await rate(buyer, conversationId, {
       stars: 4,

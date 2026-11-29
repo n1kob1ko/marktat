@@ -6,7 +6,9 @@ import {
   missingRequiredAttributes,
   parseListingAttributes,
   slugify,
+  suggestCategories,
   VERTICAL_SLUGS,
+  type CategoryNode,
   type Vertical,
 } from '@marktat/shared';
 import { CATEGORY_TREE, type CategorySeed } from './categories.js';
@@ -70,5 +72,37 @@ describe('Zusatzfelder und Kategoriebaum', () => {
       const { attributes, issues } = parseListingAttributes(schema, 'attributes' in item ? { ...item.attributes } : {});
       expect({ path: item.path, issues, missing: missingRequiredAttributes(schema, attributes) }).toEqual({ path: item.path, issues: [], missing: [] });
     }
+  });
+});
+
+/** Der Baum so, wie das Inserat-Formular ihn bekommt */
+function categoryNodes(): CategoryNode[] {
+  const build = (nodes: CategorySeed[], prefix: string, vertical: Vertical): CategoryNode[] =>
+    nodes.map((node) => {
+      const path = `${prefix}/${slugify(node.name)}`;
+      return { id: path, slug: slugify(node.name), path, name: node.name, vertical, icon: null, children: build(node.children ?? [], path, vertical) };
+    });
+  return Object.entries(CATEGORY_TREE).flatMap(([vertical, nodes]) => build(nodes, VERTICAL_SLUGS[vertical as Vertical], vertical as Vertical));
+}
+
+describe('Kategorie-Suche beim Inserieren', () => {
+  const tree = categoryNodes();
+  const top = (text: string) => suggestCategories(tree, text)[0]?.at(-1)?.path;
+
+  it.each([
+    ['Nähmaschine Pfaff', 'marktplatz/wohnen-haushalt-gastronomie/haushaltsgeraete/weitere-haushaltsgeraete'],
+    ['AirPods Pro 2', 'marktplatz/kameras-tv-multimedia/audio-hifi/kopfhoerer'],
+    ['Kinderwagerl', 'marktplatz/baby-kind/kinderwagen-buggys'],
+    ['Trekkingrad 28 Zoll', 'marktplatz/sport-sportgeraete/fahrraeder'],
+    ['Couch', 'marktplatz/wohnen-haushalt-gastronomie/sofas-sessel'],
+    ['Waschmaschine', 'marktplatz/wohnen-haushalt-gastronomie/haushaltsgeraete/waschmaschinen-trockner'],
+    ['Eiskasten', 'marktplatz/wohnen-haushalt-gastronomie/haushaltsgeraete/kuehlen-gefrieren'],
+  ])('„%s“ → %s', (text, path) => {
+    expect(top(text)).toBe(path);
+  });
+
+  it('schlägt nur wählbare (unterste) Kategorien vor und findet Unsinn nicht', () => {
+    for (const chain of suggestCategories(tree, 'Handy')) expect(chain.at(-1)!.children).toEqual([]);
+    expect(suggestCategories(tree, 'xq')).toEqual([]);
   });
 });

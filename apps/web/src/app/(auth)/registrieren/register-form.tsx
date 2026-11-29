@@ -91,8 +91,9 @@ export function RegisterForm({ next }: { next?: string }) {
 
       {/* Honeypot – für Menschen unsichtbar */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label htmlFor="website">Website</label>
-        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+        {/* Bewusst kein Name wie „website“: den füllen Browser und Passwortmanager sonst selbst aus */}
+        <label htmlFor="hp-kontrolle">Bitte leer lassen</label>
+        <input id="hp-kontrolle" name="hp_kontrolle" type="text" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" />
       </div>
 
       <div>

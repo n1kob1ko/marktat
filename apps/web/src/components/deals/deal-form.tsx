@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { Alert, Checkbox, Field, Input, Select, Textarea } from '@marktat/ui';
 import {
   DEAL_AVAILABILITIES,
@@ -15,7 +15,7 @@ import {
   type DealDetail,
   type DealStoreView,
 } from '@marktat/shared';
-import { initialFormState } from '@/lib/form-state';
+import { initialFormState, type FormState } from '@/lib/form-state';
 import { saveDealAction } from '@/app/konto/deals/actions';
 import { ClientIdField } from '@/components/client-id-field';
 import { SubmitButton } from '@/components/submit-button';
@@ -26,30 +26,74 @@ const centsToInput = (cents: number | null | undefined) => (cents ? (cents / 100
  * Formular für Deals (anlegen und bearbeiten). Vergleichspreise nur mit Grundlage und Bestätigung; der Rabatt
  * wird nicht eingegeben, sondern von Markterl berechnet.
  */
-export function DealForm({
-  categories,
-  stores,
-  deal,
-  externalId,
-  canPublish,
-}: {
+export function DealForm(props: {
   categories: DealCategoryView[];
   stores: DealStoreView[];
   deal?: DealDetail;
   externalId?: string | null;
   canPublish: boolean;
 }) {
-  const [state, action] = useActionState(saveDealAction, initialFormState);
+  // Nach einem Prüf-Fehler setzt React das Formular zurück; Auswahlfelder (Kategorie, Kanal, Filialen) würden dabei
+  // auf den Ausgangswert springen. Darum bekommt jede Antwort eine eigene Nummer und das Formular wird mit den
+  // zurückgegebenen Eingaben neu aufgebaut.
+  const [state, action] = useActionState(async (prev: FormState, formData: FormData): Promise<FormState> => {
+    const result = await saveDealAction(prev, formData);
+    if (result.status !== 'error') return result;
+    return {
+      ...result,
+      values: {
+        ...result.values,
+        storeIds: formData.getAll('storeIds').map(String).join(','),
+        isAffiliateLink: formData.get('isAffiliateLink') === 'on' ? 'on' : '',
+        referenceConfirmed: formData.get('referenceConfirmed') === 'on' ? 'on' : '',
+        [ROUND]: String((Number(prev.values?.[ROUND]) || 0) + 1),
+      },
+    };
+  }, initialFormState);
+  return <DealFormBody key={state.values?.[ROUND] ?? '0'} state={state} action={action} {...props} />;
+}
+
+const ROUND = '__runde';
+
+function DealFormBody({
+  state,
+  action,
+  categories,
+  stores,
+  deal,
+  externalId,
+  canPublish,
+}: {
+  state: FormState;
+  action: (formData: FormData) => void;
+  categories: DealCategoryView[];
+  stores: DealStoreView[];
+  deal?: DealDetail;
+  externalId?: string | null;
+  canPublish: boolean;
+}) {
   const v = state.values;
   const errors = state.fieldErrors ?? {};
   const [channel, setChannel] = useState(v?.channel ?? deal?.channel ?? 'ONLINE');
   const [referenceType, setReferenceType] = useState(v?.referenceType ?? (deal?.discountPercent !== null ? (deal?.referencePriceType ?? '') : ''));
-  const selectedStores = new Set(deal?.stores.map((s) => s.id) ?? []);
+  const selectedStores = new Set(v?.storeIds !== undefined ? v.storeIds.split(',').filter(Boolean) : (deal?.stores.map((s) => s.id) ?? []));
   const today = toViennaDay(new Date());
   const isDraft = !deal || deal.status === 'DRAFT';
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Nach einem abgelehnten Absenden zum ersten markierten Feld springen (der Knopf steht ganz unten)
+  useEffect(() => {
+    if (state.status !== 'error') return;
+    const form = formRef.current;
+    const target = form?.querySelector<HTMLElement>('[aria-invalid="true"], [data-feldfehler]') ?? form?.querySelector<HTMLElement>('[role="alert"]');
+    if (!target) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    target.focus({ preventScroll: true });
+  }, [state]);
 
   return (
-    <form action={action} className="space-y-8" noValidate>
+    <form ref={formRef} action={action} className="space-y-8" noValidate>
       {state.status === 'error' && state.message ? <Alert tone="danger">{state.message}</Alert> : null}
       {deal ? <input type="hidden" name="id" value={deal.id} /> : <ClientIdField name="clientRequestId" />}
 
@@ -112,7 +156,7 @@ export function DealForm({
               {label}
             </label>
           ))}
-          {errors.referenceType ? <p className="text-sm font-medium text-danger-600">{errors.referenceType[0]}</p> : null}
+          {errors.referenceType ? <p data-feldfehler tabIndex={-1} className="text-sm font-medium text-danger-600">{errors.referenceType[0]}</p> : null}
           {referenceType ? (
             <div className="space-y-4 pt-3">
               <Field label="Vergleichspreis in €" error={errors.referencePrice} required>
@@ -130,8 +174,8 @@ export function DealForm({
                 <Input name="referencePriceEvidenceUrl" type="url" maxLength={500} defaultValue={v?.referencePriceEvidenceUrl ?? deal?.referencePriceEvidenceUrl ?? ''} />
               </Field>
               <div>
-                <Checkbox name="referenceConfirmed" label="Ich bestätige, dass der Vergleichspreis stimmt und ich ihn auf Nachfrage belegen kann." />
-                {errors.referenceConfirmed ? <p className="mt-1 text-sm font-medium text-danger-600">{errors.referenceConfirmed[0]}</p> : null}
+                <Checkbox name="referenceConfirmed" defaultChecked={v?.referenceConfirmed === 'on'} label="Ich bestätige, dass der Vergleichspreis stimmt und ich ihn auf Nachfrage belegen kann." />
+                {errors.referenceConfirmed ? <p data-feldfehler tabIndex={-1} className="mt-1 text-sm font-medium text-danger-600">{errors.referenceConfirmed[0]}</p> : null}
               </div>
             </div>
           ) : null}
@@ -155,7 +199,7 @@ export function DealForm({
             </Field>
             <Checkbox
               name="isAffiliateLink"
-              defaultChecked={deal?.isAffiliateLink}
+              defaultChecked={v?.isAffiliateLink !== undefined ? v.isAffiliateLink === 'on' : deal?.isAffiliateLink}
               label="Das ist ein Provisions- bzw. Affiliate-Link (wird als „Werbelink“ gekennzeichnet)."
             />
           </>
@@ -180,11 +224,13 @@ export function DealForm({
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-ink-600">Du hast noch keine Filialen angelegt.</p>
+              <p className="text-sm text-ink-600">
+                Du hast noch keine Filialen angelegt. Lege zuerst eine an – oder wähle oben „{DEAL_CHANNEL_LABELS.ONLINE}“.
+              </p>
             )}
-            {errors.storeIds ? <p className="text-sm font-medium text-danger-600">{errors.storeIds[0]}</p> : null}
+            {errors.storeIds ? <p id="storeIds-error" role="alert" data-feldfehler tabIndex={-1} className="text-sm font-medium text-danger-600">{errors.storeIds[0]}</p> : null}
             <Link href="/konto/deals/filialen" className="inline-block text-sm font-semibold text-brand-700 hover:underline">
-              Filialen verwalten
+              {stores.length ? 'Filialen verwalten' : 'Filiale anlegen'}
             </Link>
           </fieldset>
         ) : null}

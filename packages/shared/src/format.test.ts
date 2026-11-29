@@ -25,6 +25,10 @@ describe('parseEuroInputToCents', () => {
     ['35,-', 3500],
     ['120,– €', 12000],
     ['1.200 Euros', 120000],
+    ['VB 80', 8000],
+    ['VB80', 8000],
+    ['80 € VHB', 8000],
+    ['80 Verhandlungsbasis', 8000],
   ])('wandelt %s in %d Cent um', (input, cents) => {
     expect(parseEuroInputToCents(input)).toBe(cents);
   });

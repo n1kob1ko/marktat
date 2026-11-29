@@ -55,10 +55,7 @@ async function MyListings({ searchParams }: Pick<PageProps<'/konto/anzeigen'>, '
               Händler-Dashboard
             </Link>
           ) : null}
-          {/* Am Handy über das Konto-Menü („Mehr Sichtbarkeit“) – hier stand der Link sonst einzeln in einer Zeile */}
-          <Link href="/konto/leistungen" className={buttonClasses({ variant: 'ghost', size: 'sm', className: 'max-sm:hidden' })}>
-            Meine Leistungen
-          </Link>
+          {/* Gekaufte Sichtbarkeit steht im Konto-Menü („Mehr Sichtbarkeit“); ein zweiter Link „Meine Leistungen“ verwirrte */}
           <Link href="/inserieren" className={buttonClasses({ size: 'sm' })}>
             <Plus className="size-4" aria-hidden="true" /> Neue Anzeige
           </Link>

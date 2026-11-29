@@ -1,5 +1,6 @@
 import { z } from './zod.js';
 import { displayNameSchema } from './auth.js';
+import { withHttps } from './url.js';
 
 const optionalText = (max: number) =>
   z
@@ -39,6 +40,7 @@ export const updateProfileSchema = z.object({
     .string()
     .trim()
     .max(200)
+    .transform(withHttps)
     .refine((v) => v === '' || /^https:\/\/[^\s/$.?#][^\s]*$/i.test(v), 'Bitte gib eine Adresse mit https:// ein.')
     .transform((v) => (v === '' ? null : v))
     .nullable()
