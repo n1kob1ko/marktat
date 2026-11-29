@@ -27,7 +27,7 @@ const words = (value: string) => fold(value).split(/[^a-z0-9]+/).filter((w) => w
 function match(query: string, word: string): number {
   if (word.length < 2) return 0;
   if (word === query) return 2;
-  if (query.length >= 3 && word.startsWith(query)) return 1;
+  if (query.length >= 4 && word.startsWith(query)) return 1;
   return word.length >= 4 && (query.startsWith(word) || query.endsWith(word)) ? 1 : 0;
 }
 const best = (query: string, list: string[]) => list.reduce((max, word) => Math.max(max, match(query, word)), 0);

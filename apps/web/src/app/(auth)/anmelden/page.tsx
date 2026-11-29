@@ -58,8 +58,8 @@ async function LoginContent({ searchParams }: Pick<PageProps<'/anmelden'>, 'sear
         <>
           <Alert tone="info">{hint}</Alert>
           {/* Wer über „Inserieren“ oder „Merken“ hier landet, hat oft noch kein Konto: Registrieren gleich oben anbieten */}
-          <Link href={`/registrieren?weiter=${encodeURIComponent(next)}`} className={buttonClasses({ variant: 'outline', size: 'lg', className: 'w-full whitespace-normal text-center' })}>
-            <UserPlus className="size-5" aria-hidden="true" /> Noch kein Konto? Kostenlos registrieren
+          <Link href={`/registrieren?weiter=${encodeURIComponent(next)}`} className={buttonClasses({ variant: 'outline', size: 'lg', className: 'h-auto min-h-12 w-full whitespace-normal py-2.5 text-center' })}>
+            <UserPlus className="size-5 shrink-0" aria-hidden="true" /> Noch kein Konto? Kostenlos registrieren
           </Link>
           <p className="text-center text-sm font-medium text-ink-500">oder mit deinem Konto anmelden</p>
         </>
