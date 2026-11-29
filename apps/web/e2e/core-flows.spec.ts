@@ -83,7 +83,7 @@ test('Registrieren, E-Mail bestätigen, inserieren, finden, abmelden, Passwort z
 
   // 3b. Bilder: nach dem Veröffentlichen direkt zur Bildverwaltung
   await expect(page).toHaveURL(/\/anzeige\/\w+\/bilder\?neu=veroeffentlicht/);
-  await expect(page.getByText('Deine Anzeige ist online. Füge jetzt Bilder hinzu')).toBeVisible();
+  await expect(page.getByText('Deine Anzeige ist online. Hier kannst du Fotos ergänzen')).toBeVisible();
   const gallery = page.getByRole('list', { name: 'Bilder der Anzeige' });
   await expect(gallery.getByRole('img')).toHaveCount(1, { timeout: 20_000 });
   await page.locator('#bilder-auswahl').setInputFiles(fixture('kein-erlaubtes-format.gif'));
